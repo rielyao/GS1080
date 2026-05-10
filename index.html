@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collective Retreats — Governors Island Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root {
+    --bg:#07090f; --bg2:#0d1220; --bg3:#182030;
+    --gold:#d8a830; --gold-lt:#f0cc50;
+    --cream:#ece8e0; --cream-dim:#a8aab8;
+    --island:#2aaa80; --island-lt:#50ccaa;
+    --ferry:#3870d0; --ferry-lt:#70b0f0;
+    --dining:#d84030; --dining-lt:#f07060;
+    --border:rgba(216,168,48,0.18); --border2:rgba(216,168,48,0.38);
+    --font-head:'Cormorant Garamond',Georgia,serif;
+    --font-data:'Barlow Condensed',sans-serif;
+    --font-body:'Barlow',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:var(--bg);color:var(--cream);font-family:var(--font-body);font-size:14px;line-height:1.4;min-height:100vh;}
+
+  /* FERRY BANNER */
+  .ferry-banner{background:linear-gradient(90deg,rgba(56,112,208,.18),rgba(56,112,208,.07));border-bottom:1px solid rgba(56,112,208,.38);padding:8px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .fb-pulse{width:9px;height:9px;border-radius:50%;background:var(--ferry);box-shadow:0 0 7px rgba(56,112,208,.8);animation:fbp 2s ease-in-out infinite;flex-shrink:0;}
+  @keyframes fbp{0%,100%{box-shadow:0 0 7px rgba(56,112,208,.8);}50%{box-shadow:0 0 16px rgba(56,112,208,1);}}
+  .fb-title{font-family:var(--font-data);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--ferry-lt);display:flex;align-items:center;gap:7px;}
+  .fb-sep{width:1px;height:16px;background:rgba(56,112,208,.3);}
+  .fb-item{font-family:var(--font-data);font-size:11px;font-weight:500;color:var(--cream-dim);}
+  .fb-item strong{color:#fff;font-weight:700;}
+  .fb-badge{background:rgba(56,112,208,.22);border:1px solid rgba(56,112,208,.38);border-radius:3px;padding:2px 7px;font-size:9.5px;font-weight:700;color:var(--ferry-lt);margin-left:6px;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#060810,#101828 55%,#080a10);border-bottom:1px solid var(--border2);padding:20px 28px 16px;display:flex;align-items:stretch;gap:24px;position:relative;overflow:hidden;}
+  .header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(216,168,48,.018) 20px,rgba(216,168,48,.018) 21px);pointer-events:none;}
+  .header::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(42,170,128,.07) 0%,transparent 55%);pointer-events:none;}
+  .emblem-wrap{width:68px;min-width:68px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
+  .emblem{width:62px;height:62px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 35% 35%,#1a2838,#07090f);box-shadow:0 0 20px rgba(42,170,128,.12),0 0 10px rgba(216,168,48,.10);}
+  .emblem-icon{font-size:24px;line-height:1;}
+  .emblem-lbl{font-family:var(--font-data);font-size:7px;font-weight:700;letter-spacing:1.5px;color:var(--gold);margin-top:3px;text-transform:uppercase;}
+  .hdr-title{flex:1;position:relative;z-index:1;}
+  .hdr-eye{font-family:var(--font-data);font-size:10px;font-weight:600;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:4px;}
+  .hdr-title h1{font-family:var(--font-head);font-size:38px;font-weight:600;line-height:1;color:var(--cream);}
+  .hdr-title h1 em{font-style:italic;color:var(--gold-lt);}
+  .hdr-sub{font-family:var(--font-head);font-size:21px;font-weight:400;color:var(--cream);opacity:.85;margin-top:3px;}
+  .hdr-loc{font-family:var(--font-data);font-size:11px;font-weight:500;letter-spacing:3px;color:var(--cream-dim);margin-top:6px;text-transform:uppercase;}
+  .hdr-addr{font-family:var(--font-data);font-size:10px;font-weight:400;color:rgba(216,168,48,.65);margin-top:3px;}
+  .hdr-tags{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;}
+  .hdr-tag{font-family:var(--font-data);font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:3px;border:1px solid;}
+  .hdr-tag.g{color:var(--island-lt);border-color:rgba(42,170,128,.3);background:rgba(42,170,128,.10);}
+  .hdr-tag.b{color:var(--ferry-lt);border-color:rgba(56,112,208,.3);background:rgba(56,112,208,.10);}
+  .hdr-tag.o{color:var(--gold-lt);border-color:rgba(216,168,48,.3);background:rgba(216,168,48,.08);}
+  a.website-link{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);text-decoration:none;transition:background .15s,border-color .15s;}
+  a.website-link:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.6);}
+  .hdr-div{width:1px;background:var(--border2);align-self:stretch;position:relative;z-index:1;}
+  .hdr-stats{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:210px;position:relative;z-index:1;}
+  .stat-row{display:flex;gap:8px;}
+  .stat-chip{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:7px 10px;flex:1;text-align:center;}
+  .stat-chip .n{font-family:var(--font-head);font-size:21px;font-weight:700;color:var(--gold-lt);line-height:1;display:block;}
+  .stat-chip .l{font-family:var(--font-data);font-size:8.5px;font-weight:600;color:var(--cream-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-top:2px;}
+  .hdr-leg{display:flex;flex-direction:column;justify-content:center;gap:6px;padding-left:8px;border-left:1px solid var(--border);min-width:148px;position:relative;z-index:1;}
+  .leg-tag{display:flex;align-items:center;gap:6px;font-family:var(--font-data);font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+  .leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .leg-tag.lodge .leg-dot{background:var(--gold);border-radius:2px;transform:rotate(45deg);}
+  .leg-tag.lodge{color:var(--gold-lt);}
+  .leg-tag.island .leg-dot{background:var(--island);}
+  .leg-tag.island{color:var(--island-lt);}
+  .leg-tag.dining .leg-dot{background:var(--dining);}
+  .leg-tag.dining{color:var(--dining-lt);}
+  .leg-tag.ferry .leg-dot{background:var(--ferry);}
+  .leg-tag.ferry{color:var(--ferry-lt);}
+
+  /* BODY */
+  .body-layout{display:grid;grid-template-columns:1fr 370px;gap:0;height:calc(100vh - 240px);min-height:560px;}
+
+  /* MAP */
+  .map-wrap{position:relative;background:#07090f;border-right:1px solid var(--border);}
+  #map{width:100%;height:100%;z-index:1;}
+  .map-badge{position:absolute;bottom:12px;left:12px;background:rgba(7,9,15,.93);border:1px solid var(--border2);border-radius:3px;padding:5px 10px;font-family:var(--font-data);font-size:10px;font-weight:500;color:rgba(216,168,48,.8);letter-spacing:1px;text-transform:uppercase;z-index:500;}
+  .map-compass{position:absolute;top:12px;left:12px;background:rgba(7,9,15,.93);border:1px solid var(--border2);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:500;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+  .map-key{position:absolute;top:12px;right:12px;background:rgba(7,9,15,.90);border:1px solid rgba(56,112,208,.32);border-radius:3px;padding:8px 12px;z-index:500;}
+  .map-key p{font-family:var(--font-data);font-size:9.5px;font-weight:700;color:var(--ferry-lt);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+  .map-key span{font-family:var(--font-data);font-size:9px;font-weight:400;color:var(--cream-dim);display:block;line-height:1.8;}
+
+  /* PINS */
+  .map-pin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-family:var(--font-data);font-size:11px;font-weight:800;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.15);cursor:pointer;}
+  .map-pin.isl{background:var(--island);}
+  .map-pin.din{background:var(--dining);}
+
+  /* SIDEBAR */
+  .sidebar{background:var(--bg2);overflow-y:auto;display:flex;flex-direction:column;}
+  .sidebar::-webkit-scrollbar{width:4px;}
+  .sidebar::-webkit-scrollbar-track{background:var(--bg2);}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+  .cat-sec{border-bottom:1px solid var(--border);}
+  .cat-hdr{display:flex;align-items:center;gap:8px;padding:10px 16px 8px;position:sticky;top:0;z-index:10;background:var(--bg2);border-bottom:1px solid var(--border);}
+  .cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .cat-txt{font-family:var(--font-data);font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;}
+  .cat-cnt{margin-left:auto;font-family:var(--font-data);font-size:10px;font-weight:500;color:var(--cream-dim);}
+  .spot{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(216,168,48,.07);transition:background .1s;}
+  .spot:hover{background:rgba(216,168,48,.04);}
+  .spot:last-child{border-bottom:none;}
+  .spot.lodge{background:rgba(216,168,48,.06);border-bottom:1px solid rgba(216,168,48,.14);}
+  .spot.lodge .sname{color:var(--gold-lt);}
+  .spot.ferry-row{background:rgba(56,112,208,.05);border-bottom:1px solid rgba(56,112,208,.12);}
+  .snum{width:22px;height:22px;min-width:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-data);font-size:10px;font-weight:800;color:#fff;margin-top:2px;flex-shrink:0;}
+  .snum.dk{color:#07090f;}
+  .sinfo{flex:1;min-width:0;}
+  .sname{font-family:var(--font-data);font-size:13px;font-weight:600;color:var(--cream);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .smeta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;}
+  .srat{font-family:var(--font-data);font-size:10px;font-weight:600;color:var(--gold);}
+  .cwalk{font-family:var(--font-data);font-size:10px;font-weight:600;color:var(--island-lt);background:rgba(42,170,128,.13);border:1px solid rgba(42,170,128,.28);padding:1px 6px;border-radius:2px;white-space:nowrap;}
+  .cferry{font-family:var(--font-data);font-size:10px;font-weight:600;color:var(--ferry-lt);background:rgba(56,112,208,.14);border:1px solid rgba(56,112,208,.30);padding:1px 6px;border-radius:2px;white-space:nowrap;}
+  .consite{font-family:var(--font-data);font-size:10px;font-weight:600;color:var(--gold-lt);background:rgba(216,168,48,.10);border:1px solid rgba(216,168,48,.25);padding:1px 6px;border-radius:2px;white-space:nowrap;}
+  .stag{font-family:var(--font-data);font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.65;color:var(--cream-dim);}
+  .shrs{font-family:var(--font-data);font-size:10px;font-weight:400;color:rgba(168,170,184,.55);margin-top:2px;}
+
+  /* PIER BLOCK */
+  .pier-block{margin:8px 14px 12px;padding:12px 14px;border:1px solid rgba(56,112,208,.28);border-radius:4px;background:rgba(56,112,208,.06);}
+  .pier-hdr{font-family:var(--font-data);font-size:10.5px;font-weight:800;color:var(--ferry-lt);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+  .pier-hdr-dot{width:8px;height:8px;border-radius:50%;background:var(--ferry);flex-shrink:0;}
+  .pier-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid rgba(56,112,208,.12);}
+  .pier-row:last-child{border-bottom:none;padding-bottom:0;}
+  .pier-num{width:24px;height:24px;min-width:24px;border-radius:50%;background:var(--ferry);display:flex;align-items:center;justify-content:center;font-family:var(--font-data);font-size:9.5px;font-weight:800;color:#fff;flex-shrink:0;}
+  .pier-info .pier-name{font-family:var(--font-data);font-size:12.5px;font-weight:700;color:var(--cream);line-height:1.2;}
+  .pier-meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;}
+  .pier-addr{font-family:var(--font-data);font-size:10px;color:var(--cream-dim);margin-top:3px;}
+
+  /* CARDS */
+  .cards-sec{background:var(--bg);border-top:1px solid var(--border2);padding:20px 24px;}
+  .cards-lbl{font-family:var(--font-data);font-size:10px;font-weight:700;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .cards-lbl::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--border2),transparent);}
+  .cards-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  .fcard{background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;position:relative;}
+  .fcard-top{height:6px;}
+  .fcard-body{padding:12px 14px 14px;}
+  .fcard-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-data);font-size:11px;font-weight:800;color:#fff;margin-bottom:8px;}
+  .fcard-num.dk{color:#07090f;}
+  .fcard-name{font-family:var(--font-head);font-size:17px;font-weight:600;color:var(--cream);line-height:1.15;margin-bottom:4px;}
+  .fcard-type{font-family:var(--font-data);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+  .fcard-desc{font-family:var(--font-body);font-size:11.5px;font-weight:300;color:var(--cream-dim);line-height:1.5;margin-bottom:8px;}
+  .fcard-det{font-family:var(--font-data);font-size:10px;font-weight:500;color:rgba(168,170,184,.65);line-height:1.6;}
+  .fcard-det strong{color:var(--cream-dim);font-weight:600;}
+  .fbadge{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.35);border-radius:3px;padding:3px 7px;font-family:var(--font-data);font-size:10px;font-weight:700;color:var(--gold);}
+
+  /* LEAFLET */
+  .leaflet-popup-content-wrapper{background:#0d1220!important;border:1px solid rgba(216,168,48,.38)!important;border-radius:4px!important;box-shadow:0 4px 20px rgba(0,0,0,.75)!important;color:var(--cream)!important;font-family:'Barlow Condensed',sans-serif!important;}
+  .leaflet-popup-tip{background:#0d1220!important;}
+  .leaflet-popup-close-button{color:var(--gold)!important;font-size:16px!important;}
+  .leaflet-popup-content{margin:12px 14px!important;min-width:170px;}
+  .pname{font-size:14px;font-weight:700;color:var(--cream);line-height:1.2;margin-bottom:3px;}
+  .ptype{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+  .prow{font-size:11px;font-weight:400;color:var(--cream-dim);line-height:1.7;}
+  .prow span{font-weight:700;}
+  /* Pin visibility on satellite imagery */
+  .map-pin{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-family:var(--font-data);font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.8),0 0 0 3px #fff;cursor:pointer;}
+  .map-pin.isl{background:#1a9a6a;}
+  .map-pin.din{background:#c02018;}
+
+  /* FOOTER */
+  .footer{background:#050609;border-top:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+  .footer-t{font-family:var(--font-data);font-size:10px;font-weight:500;color:rgba(168,170,184,.5);letter-spacing:1px;}
+  .footer-t strong{color:rgba(216,168,48,.7);}
+  .footer-p{font-family:var(--font-data);font-size:11px;font-weight:600;color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- FERRY BANNER -->
+<div class="ferry-banner">
+  <div class="fb-title"><div class="fb-pulse"></div>Ferry Access</div>
+  <div class="fb-sep"></div>
+  <div class="fb-item"><strong>Manhattan:</strong> Battery Maritime Bldg, 10 South St <span class="fb-badge">8 min ride</span></div>
+  <div class="fb-sep"></div>
+  <div class="fb-item"><strong>Brooklyn:</strong> Brooklyn Bridge Park, Pier 6 <span class="fb-badge">Weekends · Seasonal</span></div>
+  <div class="fb-sep"></div>
+  <div class="fb-item"><strong>Season:</strong> May – October &nbsp;·&nbsp; Car-Free · Free ferry weekends before noon</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="emblem-wrap">
+    <div class="emblem">
+      <div class="emblem-icon">⛵</div>
+      <div class="emblem-lbl">NY · 10004</div>
+    </div>
+  </div>
+  <div class="hdr-title">
+    <div class="hdr-eye">On-Island Guide · Knowledge Base</div>
+    <h1>Collective <em>Retreats</em></h1>
+    <div class="hdr-sub">Governors Island</div>
+    <div class="hdr-loc">New York Harbor &nbsp;·&nbsp; Car-Free Island &nbsp;·&nbsp; NYC</div>
+    <div class="hdr-addr">825 Gresham Rd, Governors Island, NY 10004 &nbsp;·&nbsp; (970) 445-2033 &nbsp;·&nbsp; ★ 4.0</div>
+    <div class="hdr-tags">
+      <span class="hdr-tag g">29 Glamping Tents</span>
+      <span class="hdr-tag g">Farm-to-Island Dining</span>
+      <span class="hdr-tag b">Ferry-Access Only</span>
+      <span class="hdr-tag o">Open May – Oct · Seasonal</span>
+      <a href="https://collectiveretreats.com/governors-island/" target="_blank" class="hdr-tag website-link">🔗 Visit Website</a>
+    </div>
+  </div>
+  <div class="hdr-div"></div>
+  <div class="hdr-stats">
+    <div class="stat-row">
+      <div class="stat-chip"><span class="n">10</span><span class="l">Island Spots</span></div>
+      <div class="stat-chip"><span class="n">172 ac</span><span class="l">Car-Free</span></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-chip"><span class="n">8 min</span><span class="l">From Manhattan</span></div>
+      <div class="stat-chip"><span class="n">2</span><span class="l">Ferry Piers</span></div>
+    </div>
+  </div>
+  <div class="hdr-div"></div>
+  <div class="hdr-leg">
+    <div class="leg-tag lodge"><div class="leg-dot"></div> Home Base</div>
+    <div class="leg-tag island"><div class="leg-dot"></div> On the Island</div>
+    <div class="leg-tag dining"><div class="leg-dot"></div> Island Dining</div>
+    <div class="leg-tag ferry"><div class="leg-dot"></div> Ferry Piers</div>
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="body-layout">
+
+  <!-- MAP -->
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-compass">🧭</div>
+    <div class="map-badge">Governors Island · GPS-Accurate Pins</div>
+    <div class="map-key">
+      <p>Ferry Terminals</p>
+      <span>F1 · Battery Maritime Bldg (Manhattan)</span>
+      <span>F2 · Brooklyn Bridge Park Pier 6</span>
+      <span>⚓ · Soissons Landing (Island Dock)</span>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- HOME BASE -->
+    <div class="cat-sec">
+      <div class="cat-hdr">
+        <div class="cat-dot" style="background:var(--gold);border-radius:2px;transform:rotate(45deg)"></div>
+        <span class="cat-txt" style="color:var(--gold-lt)">Home Base</span>
+      </div>
+      <div class="spot lodge">
+        <div class="snum dk" style="background:var(--gold)">★</div>
+        <div class="sinfo">
+          <div class="sname">Collective Retreats Governors Island</div>
+          <div class="smeta">
+            <span class="srat">★ 4.0 (202)</span>
+            <span class="consite">On-site</span>
+            <span class="stag">29 Glamping Tents · Harbor Views · Car-Free Island</span>
+          </div>
+          <div class="shrs">825 Gresham Rd · (970) 445-2033 · Open May–Oct</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ON THE ISLAND -->
+    <div class="cat-sec">
+      <div class="cat-hdr">
+        <div class="cat-dot" style="background:var(--island)"></div>
+        <span class="cat-txt" style="color:var(--island-lt)">On the Island</span>
+        <span class="cat-cnt">7 spots</span>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">1</div>
+        <div class="sinfo">
+          <div class="sname">Castle Williams</div>
+          <div class="smeta"><span class="srat">★ 4.7 · NPS Site</span><span class="cwalk">🚶 10 min</span><span class="stag">1811 Red Sandstone Fort · Free · NPS Rangers</span></div>
+          <div class="shrs">Wed–Sun 10am–5pm when open · ⚠ Verify at nps.gov/gois before visiting</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">2</div>
+        <div class="sinfo">
+          <div class="sname">Fort Jay</div>
+          <div class="smeta"><span class="srat">★ 4.7 · NPS Site</span><span class="cwalk">🚶 8 min</span><span class="stag">Star-Shaped Fort · 1794 · Self-Guided Tours</span></div>
+          <div class="shrs">Wed–Sun 10am–5pm when open · ⚠ Verify at nps.gov/gois before visiting</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">3</div>
+        <div class="sinfo">
+          <div class="sname">QC NY Spa</div>
+          <div class="smeta"><span class="srat">★ 4.0 (2,358)</span><span class="cwalk">🚶 15 min</span><span class="stag">Thermal Pools · Sauna · Hammam</span></div>
+          <div class="shrs">Open 365 days · Sun–Thu 8:30am–10pm · Fri–Sat 8:30am–11pm · 21+ only · qcny.com</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">4</div>
+        <div class="sinfo">
+          <div class="sname">Nolan Park &amp; Art Exhibitions</div>
+          <div class="smeta"><span class="srat">★ 4.8</span><span class="cwalk">🚶 12 min</span><span class="stag">Victorian Houses · Rotating Galleries</span></div>
+          <div class="shrs">Open seasonally · Free · 2026 Arts Season announced · govisland.com/arts</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">5</div>
+        <div class="sinfo">
+          <div class="sname">Hammock Grove</div>
+          <div class="smeta"><span class="srat">★ 4.5 (380)</span><span class="cwalk">🚶 5 min</span><span class="stag">50 Hammocks · Closest to Retreat</span></div>
+          <div class="shrs">Daily 8am–midnight · Free · Open lawn</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">6</div>
+        <div class="sinfo">
+          <div class="sname">Blazing Saddles Bike Rentals</div>
+          <div class="smeta"><span class="srat">★ 4.5 (276)</span><span class="cwalk">🚶 10 min</span><span class="stag">Bikes · Surrey Bikes · GoKarts</span></div>
+          <div class="shrs">Daily 9am–5:30pm (seasonal) · 19 Hay Rd · (917) 440-9094</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--island)">7</div>
+        <div class="sinfo">
+          <div class="sname">Picnic Point &amp; The Hills</div>
+          <div class="smeta"><span class="srat">★ 4.7 (702)</span><span class="cwalk">🚶 20 min</span><span class="stag">Best Sunset · 360° Harbor Views</span></div>
+          <div class="shrs">Open seasonally · Free · South tip of island</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ISLAND DINING -->
+    <div class="cat-sec">
+      <div class="cat-hdr">
+        <div class="cat-dot" style="background:var(--dining)"></div>
+        <span class="cat-txt" style="color:var(--dining-lt)">Island Dining</span>
+        <span class="cat-cnt">2 spots</span>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--dining)">8</div>
+        <div class="sinfo">
+          <div class="sname">Three Peaks Lodge</div>
+          <div class="smeta"><span class="srat">★ 4.5</span><span class="consite">On-site</span><span class="stag">Farm-to-Island · Wood-Fired · Sunset Terrace from 3pm</span></div>
+          <div class="shrs">Dinner daily from 5pm · Sunset Terrace from 3pm · Reservations encouraged · Walk-ins welcome</div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="snum" style="background:var(--dining)">9</div>
+        <div class="sinfo">
+          <div class="sname">Island Oyster</div>
+          <div class="smeta"><span class="srat">★ 4.4 (1,843)</span><span class="cwalk">🚶 8 min</span><span class="stag">Oysters · Lobster Rolls · Outdoor Bar · Harbor Views</span></div>
+          <div class="shrs">Mon–Fri 11am–8pm · Sat–Sun 10am–8pm (until 10pm from Memorial Day) · Seasonal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FERRY PIERS -->
+    <div class="cat-sec">
+      <div class="cat-hdr">
+        <div class="cat-dot" style="background:var(--ferry)"></div>
+        <span class="cat-txt" style="color:var(--ferry-lt)">Ferry Piers</span>
+        <span class="cat-cnt">3 piers</span>
+      </div>
+      <div class="spot ferry-row">
+        <div class="snum" style="background:var(--ferry)">⚓</div>
+        <div class="sinfo">
+          <div class="sname">Soissons Landing — Island Dock</div>
+          <div class="smeta"><span class="cwalk">🚶 5 min from retreat</span><span class="stag">Where All Ferries Arrive &amp; Depart</span></div>
+          <div class="shrs">North shore · ~10 min walk from ferry to retreat · Follow signs to Three Peaks</div>
+        </div>
+      </div>
+      <div class="pier-block">
+        <div class="pier-hdr"><div class="pier-hdr-dot"></div>Mainland Departure Points</div>
+        <div class="pier-row">
+          <div class="pier-num">F1</div>
+          <div class="pier-info">
+            <div class="pier-name">Battery Maritime Building</div>
+            <div class="pier-meta"><span class="cferry">8 min to island</span><span class="stag">Year-Round · Every 30 min</span></div>
+            <div class="pier-addr">10 South St, Slip 7, Lower Manhattan · Every 30 min · Free Sat–Sun before noon · $4 round-trip · Evening ferries until 10pm (11pm Fri–Sat) for guests</div>
+          </div>
+        </div>
+        <div class="pier-row">
+          <div class="pier-num">F2</div>
+          <div class="pier-info">
+            <div class="pier-name">Brooklyn Bridge Park Pier 6</div>
+            <div class="pier-meta"><span class="cferry">Returning Summer 2026</span><span class="stag">Sat–Sun · Seasonal · govisland.com</span></div>
+            <div class="pier-addr">334 Furman St, Brooklyn, NY 11201 · Sat–Sun 11am–5:30pm when running</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- CARDS -->
+<section class="cards-sec">
+  <div class="cards-lbl">Island Highlights</div>
+  <div class="cards-grid">
+
+    <div class="fcard">
+      <div class="fcard-top" style="background:var(--island)"></div>
+      <div class="fcard-body">
+        <div class="fbadge">★ 4.0</div>
+        <div class="fcard-num" style="background:var(--island)">3</div>
+        <div class="fcard-name">QC NY Spa</div>
+        <div class="fcard-type" style="color:var(--island-lt)">ISLAND-EXCLUSIVE SPA</div>
+        <div class="fcard-desc">Thermal pools, hammam, saunas, and a heated outdoor pool with the Manhattan skyline reflected in the water — Open 365 days a year. Guests must be 21+. Day pass from ~$100 includes robe, towels, sandals &amp; locker.</div>
+        <div class="fcard-det"><strong>Walk:</strong> 15 min from retreat<br><strong>Hours:</strong> Sun–Thu 8:30am–10pm · Fri–Sat 11pm<br><strong>Call:</strong> (646) 402-9647</div>
+      </div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-top" style="background:var(--island)"></div>
+      <div class="fcard-body">
+        <div class="fbadge">★ 4.7</div>
+        <div class="fcard-num" style="background:var(--island)">1</div>
+        <div class="fcard-name">Castle Williams</div>
+        <div class="fcard-type" style="color:var(--island-lt)">HISTORIC FORT · FREE</div>
+        <div class="fcard-desc">A circular granite fort completed in 1811, now a National Monument. Free with ranger tours when open. Original cannon mounts and harbor views from the ramparts. <em style="color:var(--ferry-lt)">⚠ Verify current status at nps.gov/gois.</em></div>
+        <div class="fcard-det"><strong>Walk:</strong> 10 min from retreat<br><strong>Hours:</strong> Wed–Sun 10am–5pm (seasonal)<br><strong>Tip:</strong> NPS Junior Ranger program on-site</div>
+      </div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-top" style="background:var(--island)"></div>
+      <div class="fcard-body">
+        <div class="fbadge">★ 4.7</div>
+        <div class="fcard-num" style="background:var(--island)">7</div>
+        <div class="fcard-name">Picnic Point &amp; The Hills</div>
+        <div class="fcard-type" style="color:var(--island-lt)">BEST SUNSET ON THE ISLAND</div>
+        <div class="fcard-desc">The southern tip offers 360° harbor views — Statue of Liberty west, Lower Manhattan north, Brooklyn Bridge east. The hills have giant slides. Arrive 45 min before sunset.</div>
+        <div class="fcard-det"><strong>Walk:</strong> 20 min from retreat<br><strong>Hours:</strong> Wed–Sun 10am–5pm (seasonal)<br><strong>Tip:</strong> Best spot on the whole island</div>
+      </div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-top" style="background:var(--dining)"></div>
+      <div class="fcard-body">
+        <div class="fbadge">★ 4.4</div>
+        <div class="fcard-num" style="background:var(--dining)">9</div>
+        <div class="fcard-name">Island Oyster</div>
+        <div class="fcard-type" style="color:var(--dining-lt)">ISLAND SEAFOOD BAR</div>
+        <div class="fcard-desc">Fresh oysters, lobster rolls, and frozen drinks at an open-air bar facing the harbor. The classic NYC outdoor dining experience — water in every direction, city skyline as backdrop.</div>
+        <div class="fcard-det"><strong>Walk:</strong> 8 min from retreat<br><strong>Hours:</strong> Mon–Fri 11am–8pm · Sat–Sun 10am–8pm<br><strong>Tip:</strong> Best seats during golden hour</div>
+      </div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-top" style="background:var(--ferry)"></div>
+      <div class="fcard-body">
+        <div class="fbadge">8 MIN</div>
+        <div class="fcard-num" style="background:var(--ferry)">F1</div>
+        <div class="fcard-name">Battery Maritime Building</div>
+        <div class="fcard-type" style="color:var(--ferry-lt)">MAIN FERRY TERMINAL</div>
+        <div class="fcard-desc">The historic 1909 Battery Maritime Building at 10 South St is your gateway to Governors Island. Free on weekends before noon. $4 round-trip otherwise. Evening ferries until 10pm (11pm Fri–Sat) exclusively for retreat guests — tickets in person at BMB only.</div>
+        <div class="fcard-det"><strong>Address:</strong> 10 South St, Manhattan<br><strong>Ride:</strong> 8 min · Every 30 min · Free Sat–Sun before noon<br><strong>Tip:</strong> Book tickets at govisland.com/ferry</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-t">
+    <strong>Collective Retreats Governors Island</strong> &nbsp;·&nbsp; 825 Gresham Rd, Governors Island NY 10004 &nbsp;·&nbsp;
+    Ferry: Battery Maritime Bldg, 10 South St &nbsp;·&nbsp; Open May–October · Seasonal
+  </div>
+  <div class="footer-p">📞 (970) 445-2033</div>
+</footer>
+
+<script>
+var map = L.map('map',{center:[40.6885,-74.0205],zoom:15,zoomControl:true,attributionControl:true});
+// Esri World Imagery (photorealistic satellite, no API key needed)
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles © Esri — Source: Esri, USGS, NOAA',
+  maxZoom: 19
+}).addTo(map);
+
+// Labels + roads overlay on top of satellite
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+  attribution: '',
+  maxZoom: 19,
+  opacity: 0.85
+}).addTo(map);
+
+function pin(cls,lbl){return L.divIcon({className:'',html:`<div class="map-pin ${cls}">${lbl}</div>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-16]});}
+
+function hotelPin(){return L.divIcon({className:'',html:`<div style="position:relative;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(216,168,48,.3);animation:hR 2.2s ease-in-out infinite;"></div><div style="position:relative;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#f0cc50,#b88010);display:flex;align-items:center;justify-content:center;font-size:20px;color:#07090f;box-shadow:0 0 0 4px #fff,0 3px 16px rgba(0,0,0,.9);z-index:2;">★</div></div><style>@keyframes hR{0%,100%{transform:scale(1);opacity:.5;}50%{transform:scale(1.55);opacity:0;}}</style>`,iconSize:[54,54],iconAnchor:[27,27],popupAnchor:[0,-30]});}
+
+function ferryPin(lbl){return L.divIcon({className:'',html:`<div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5090e8,#2858b8);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;color:white;box-shadow:0 2px 10px rgba(0,0,0,.8),0 0 0 3px #fff;">${lbl}</div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-18]});}
+
+function pu(name,type,r1,r2,r3,col){return `<div class="pname">${name}</div><div class="ptype" style="color:${col}">${type}</div><div class="prow">${r1}</div><div class="prow">${r2}</div><div class="prow">${r3}</div>`;}
+
+// Ferry routes
+L.polyline([[40.7009,-74.0118],[40.6985,-74.0152],[40.6955,-74.0175],[40.6933,-74.0190]],{color:'#3870d0',weight:2.5,opacity:.65,dashArray:'8,5'}).addTo(map);
+L.polyline([[40.6923,-74.0032],[40.6918,-74.0070],[40.6912,-74.0115],[40.6933,-74.0178]],{color:'#3870d0',weight:1.8,opacity:.32,dashArray:'4,6'}).addTo(map);
+
+// Hotel
+L.marker([40.6889253,-74.0215567],{icon:hotelPin()}).addTo(map).bindPopup(`<div class="pname">Collective Retreats Governors Island</div><div class="ptype" style="color:#d8a830">★ HOME BASE · GLAMPING RETREAT</div><div class="prow">Rating: <span style="color:#d8a830">4.0 ★ (202 reviews)</span></div><div class="prow">825 Gresham Rd · Open May–Oct</div><div class="prow">29 Glamping Tents · Harbor Views · Farm-to-Island Dining</div><div class="prow" style="margin-top:7px;"></div>`);
+
+// On Island
+L.marker([40.6928328,-74.0193374],{icon:pin('isl','1')}).addTo(map).bindPopup(pu('Castle Williams','HISTORIC FORT · 1811 · NPS','Rating: <span style="color:#2aaa80">4.7 ★ · National Monument</span>','Walk: <span style="color:#50ccaa">10 min from retreat</span>','Wed–Sun 10am–5pm · ⚠ Verify status: nps.gov/gois','#2aaa80'));
+L.marker([40.6905000,-74.0178000],{icon:pin('isl','2')}).addTo(map).bindPopup(pu('Fort Jay','STAR-SHAPED FORT · 1794 · NPS','Rating: <span style="color:#2aaa80">4.7 ★ · National Monument</span>','Walk: <span style="color:#50ccaa">8 min from retreat</span>','Wed–Sun 10am–5pm · ⚠ Verify status: nps.gov/gois','#2aaa80'));
+L.marker([40.6927471,-74.0178168],{icon:pin('isl','3')}).addTo(map).bindPopup(pu('QC NY Spa','THERMAL SPA · OPEN 365 DAYS · 21+','Rating: <span style="color:#2aaa80">4.0 ★ (2,358 reviews) · qcny.com</span>','Walk: <span style="color:#50ccaa">15 min from retreat</span>','Sun–Thu 8:30am–10pm · Fri–Sat 8:30am–11pm','#2aaa80'));
+L.marker([40.6922000,-74.0174000],{icon:pin('isl','4')}).addTo(map).bindPopup(pu('Nolan Park & Art Exhibitions','VICTORIAN PARK · GALLERIES','Rating: <span style="color:#2aaa80">4.8 ★ · Rotating exhibitions</span>','Walk: <span style="color:#50ccaa">12 min from retreat</span>','Open seasonally · Free','#2aaa80'));
+L.marker([40.6887049,-74.0204742],{icon:pin('isl','5')}).addTo(map).bindPopup(pu('Hammock Grove','50 HAMMOCKS · GARDENS','Rating: <span style="color:#2aaa80">4.5 ★ (380 reviews)</span>','Walk: <span style="color:#50ccaa">5 min from retreat</span>','Daily 8am–midnight · Free','#2aaa80'));
+L.marker([40.6916299,-74.0194814],{icon:pin('isl','6')}).addTo(map).bindPopup(pu('Blazing Saddles Bikes','BIKES · SURREY BIKES · GOKARTS','Rating: <span style="color:#2aaa80">4.5 ★ (276 reviews)</span>','Walk: <span style="color:#50ccaa">10 min from retreat</span>','Daily 9am–5:30pm · 19 Hay Rd · (917) 440-9094','#2aaa80'));
+L.marker([40.6854942,-74.0259728],{icon:pin('isl','7')}).addTo(map).bindPopup(pu('Picnic Point & The Hills','BEST SUNSET · 360° VIEWS','Rating: <span style="color:#2aaa80">4.7 ★ (702 reviews)</span>','Walk: <span style="color:#50ccaa">20 min from retreat</span>','Open seasonally · Free · South tip','#2aaa80'));
+
+// Island dining
+L.marker([40.6889253,-74.0215567],{icon:pin('din','8')}).addTo(map).bindPopup(pu('Three Peaks Lodge','FARM-TO-ISLAND · WOOD-FIRED · ON-SITE','Rating: <span style="color:#d84030">4.5 ★ · On-site restaurant</span>','Access: <span style="color:#f07060">On-site at Collective Retreats</span>','Dinner daily from 5pm · Sunset Terrace from 3pm · Walk-ins welcome','#d84030'));
+L.marker([40.6913000,-74.0176000],{icon:pin('din','9')}).addTo(map).bindPopup(pu('Island Oyster','OYSTERS · LOBSTER ROLLS · OUTDOOR BAR','Rating: <span style="color:#d84030">4.4 ★ (1,843 reviews)</span>','Walk: <span style="color:#f07060">8 min from retreat</span>','Mon–Fri 11am–8pm · Sat–Sun 10am–8pm (to 10pm Memorial Day+)','#d84030'));
+
+// Island dock
+L.marker([40.6933000,-74.0185000],{icon:ferryPin('⚓')}).addTo(map).bindPopup(pu('Soissons Landing','ISLAND FERRY DOCK','Walk: <span style="color:#70b0f0">5 min from retreat</span>','All ferries arrive and depart here','North shore · Follow signs from retreat','#3870d0'));
+
+// Mainland piers
+L.marker([40.7009,-74.0118],{icon:ferryPin('F1')}).addTo(map).bindPopup(pu('Battery Maritime Building','MAIN FERRY · MANHATTAN','Ride: <span style="color:#70b0f0">8-minute crossing</span>','10 South St, Lower Manhattan, NY 10004','Every 30 min during operating hours','#3870d0'));
+L.marker([40.6923,-74.0032],{icon:ferryPin('F2')}).addTo(map).bindPopup(pu('Brooklyn Bridge Park Pier 6','SEASONAL FERRY · RETURNING SUMMER 2026','Ride: <span style="color:#70b0f0">Sat–Sun 11am–5:30pm when in service</span>','334 Furman St, Brooklyn, NY 11201','Check govisland.com/ferry for 2026 start date','#3870d0'));
+
+L.control.scale({position:'bottomright',metric:true,imperial:true}).addTo(map);
+</script>
+</body>
+</html>
